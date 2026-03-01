@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GestoMed - Manejo Integral y Nutricional de Diabetes en el Embarazo</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#d81b60">
+    <link rel="apple-touch-icon" href="./icono.svg">
+
+    <style>
+        :root {
+            --primary: #d81b60;
+            --secondary: #f48fb1;
+            --light: #fce4ec;
+            --dark: #880e4f;
+            --text: #333;
+            --info: #0288d1;
+            --whatsapp: #25D366;
+            --word: #2b579a;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f7f9fc;
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 10px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        input, select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        button {
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+        button:hover { opacity: 0.8; }
+        .btn-main { background-color: var(--primary); width: 100%; font-size: 18px; }
+        
+        .result-card {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background-color: #ffffff;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+        }
+        .result-card h2, .result-card h3 { color: var(--dark); border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .alert, .alert-info, .alert-warning { padding: 10px; border-radius: 4px; margin-bottom: 10px; font-weight: bold; }
+        .alert { background-color: #ffebee; color: #c62828; }
+        .alert-warning { background-color: #fff3e0; color: #e65100; }
+        .alert-info { background-color: #e1f5fe; color: #0277bd; border-left: 4px solid var(--info); }
+        
+        /* Estilos de la Dieta y Medicamentos */
+        .diet-box {
+            background-color: #f1f8e9;
+            border-left: 5px solid #7cb342;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+        }
+        .med-box {
+            background-color: #e3f2fd;
+            border-left: 5px solid #1976d2;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+        }
+        .diet-meal, .med-item { margin-bottom: 15px; }
+        .diet-meal strong { color: #33691e; display: block; font-size: 1.1em; }
+        .med-item strong { color: #0d47a1; }
+
+        /* Botones de acción final */
+        .action-buttons { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;}
+        .btn-print { background-color: var(--dark); flex: 1; }
+        .btn-wa { background-color: var(--whatsapp); flex: 1; }
+        .btn-word { background-color: var(--word); flex: 1; }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .action-buttons { flex-direction: column; }
+        }
+
+        /* MAGIA PARA IMPRESIÓN */
+        @media print {
+            body * { visibility: hidden; }
+            #resultado, #resultado * { visibility: visible; }
+            #resultado { position: absolute; left: 0; top: 0; width: 100%; border: none; }
+            .action-buttons { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="panel-principal">
+    <h1>GestoMed - Control Integral y Nutricional</h1>
+
+    <div class="form-grid">
+        <div class="form-group full-width">
+            <label for="tipoDiabetes">Tipo de Diagnóstico:</label>
+            <select id="tipoDiabetes">
+                <option value="DMG">Diabetes Mellitus Gestacional (DMG)</option>
+                <option value="T1">Diabetes Pregestacional Tipo 1</option>
+                <option value="T2">Diabetes Pregestacional Tipo 2</option>
+            </select>
+        </div>
+
+        <div class="form-group full-width">
+            <label for="nombre">Nombre de la Paciente:</label>
+            <input type="text" id="nombre" placeholder="Ej. María López">
+        </div>
+        
+        <div class="form-group">
+            <label for="edad">Edad (años):</label>
+            <input type="number" id="edad" placeholder="Ej. 30">
+        </div>
+
+        <div class="form-group">
+            <label for="semanas">Semanas de Gestación:</label>
+            <input type="number" id="semanas" placeholder="Ej. 24">
+        </div>
+
+        <div class="form-group">
+            <label for="peso">Peso Actual (kg):</label>
+            <input type="number" id="peso" step="0.1" placeholder="Ej. 75">
+        </div>
+
+        <div class="form-group">
+            <label for="talla">Talla (metros):</label>
+            <input type="number" id="talla" step="0.01" placeholder="Ej. 1.65">
+        </div>
+
+        <div class="form-group">
+            <label for="glucosaAyunas">Glucosa en Ayunas (mg/dL):</label>
+            <input type="number" id="glucosaAyunas" placeholder="Meta: 70-95">
+        </div>
+        
+        <div class="form-group">
+            <label for="glucosa1h">Glucosa 1h postprandial (mg/dL) (opcional):</label>
+            <input type="number" id="glucosa1h" placeholder="Meta: < 140">
+        </div>
+    </div>
+
+    <button class="btn-main" onclick="generarTratamiento()">Generar Plan Completo</button>
+
+    <div class="result-card" id="resultado">
+        <h2>Receta y Plan Nutricional - GestoMed</h2>
+        <div id="contenido-resultado"></div>
+        
+        <div class="action-buttons">
+            <button class="btn-print" onclick="imprimirPlan()">🖨️ Imprimir / PDF</button>
+            <button class="btn-word" onclick="exportarWord()">📄 Guardar en Word</button>
+            <button class="btn-wa" onclick="enviarWhatsApp()">📱 Enviar por WhatsApp</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function generarTratamiento() {
+        const tipoDiabetes = document.getElementById('tipoDiabetes').value;
+        const nombre = document.getElementById('nombre').value || 'Paciente';
+        const edad = parseInt(document.getElementById('edad').value) || 0;
+        const semanas = parseInt(document.getElementById('semanas').value) || 0;
+        const peso = parseFloat(document.getElementById('peso').value) || 0;
+        const talla = parseFloat(document.getElementById('talla').value) || 0;
+        const glucosaAyunas = parseInt(document.getElementById('glucosaAyunas').value) || 0;
+        const glucosa1h = parseInt(document.getElementById('glucosa1h').value) || 0;
+
+        if(peso === 0 || talla === 0) {
+            alert("Por favor ingrese peso y talla para calcular el plan.");
+            return;
+        }
+
+        let outputHtml = `<p><strong>Paciente:</strong> ${nombre} | <strong>Diagnóstico:</strong> ${tipoDiabetes === 'DMG' ? 'Diabetes Gestacional' : (tipoDiabetes === 'T1' ? 'Diabetes Tipo 1' : 'Diabetes Tipo 2')} | <strong>Gestación:</strong> ${semanas} semanas</p>`;
+
+        const imc = peso / (talla * talla);
+        let categoriaIMC = imc < 18.5 ? "Bajo peso" : imc < 24.9 ? "Normopeso" : imc < 29.9 ? "Sobrepeso" : "Obesidad";
+        outputHtml += `<p><strong>IMC Actual:</strong> ${imc.toFixed(1)} (${categoriaIMC})</p>`;
+
+        // --- SECCIÓN 1: FÁRMACOS ---
+        outputHtml += `<h3>💊 Evaluación y Terapia Farmacológica</h3>`;
+        let requiereInsulina = false; let requiereMetformina = false; let coadyuvanteT2 = false;
+
+        if (tipoDiabetes === 'T1') {
+            requiereInsulina = true;
+            outputHtml += `<div class="alert-info">Paciente con DM1. Requiere insulinoterapia intensiva y Monitorización Continua de Glucosa (MCG).</div>`;
+        } else if (tipoDiabetes === 'T2') {
+            requiereInsulina = true; coadyuvanteT2 = true;
+            outputHtml += `<div class="alert-info">Paciente con DM2. Se sugiere insulinoterapia basal-bolo, valorando Metformina coadyuvante.</div>`;
+        } else {
+            if (glucosaAyunas >= 120 || glucosa1h >= 200) {
+                requiereInsulina = true;
+                outputHtml += `<div class="alert">Alerta (DMG): Valores altos. Priorizar terapia con Insulina.</div>`;
+            } else if (glucosaAyunas >= 95 || glucosa1h >= 140) {
+                requiereMetformina = true;
+                outputHtml += `<div class="alert-warning">Atención (DMG): Valores fuera de metas. Considerar Metformina.</div>`;
+            } else {
+                outputHtml += `<p><strong>Valores de glucosa en rango objetivo.</strong> Manejo exclusivo con dieta.</p>`;
+            }
+        }
+        
+        if (requiereInsulina) {
+            let factorInsulina = semanas <= 13 ? 0.7 : (semanas <= 26 ? 0.8 : 0.9);
+            
+            // Cálculos precisos redondeados
+            let dosisTotal = Math.round(peso * factorInsulina);
+            let dosisBasal = Math.round(dosisTotal * 0.5);
+            let dosisPrandialTotal = Math.round(dosisTotal * 0.5);
+            let dosisPorComida = Math.round(dosisPrandialTotal / 3);
+
+            outputHtml += `<div class="med-box">
+                <div class="med-item">
+                    <strong>Dosis Total Diaria Estimada:</strong> ${dosisTotal} Unidades Internacionales (UI).<br>
+                    <em>(Calculada a ${factorInsulina} UI/kg/día según las ${semanas} semanas de gestación).</em>
+                </div>
+                
+                <div class="med-item">
+                    <strong>🟢 Insulina Basal (Acción Prolongada) - 50% del total:</strong> Aplicar <strong>${dosisBasal} UI</strong> al día.<br>
+                    <em>Marcas comerciales sugeridas:</em> 
+                    <ul>
+                        <li>Tresiba® (Degludec), Levemir® (Detemir) o Lantus® / Toujeo® (Glargina) - Generalmente 1 aplicación nocturna o matutina.</li>
+                        <li>Humulina NPH® / Insulatard® - Si se usa, dividir la dosis (2/3 en la mañana y 1/3 en la noche).</li>
+                    </ul>
+                </div>
+
+                <div class="med-item">
+                    <strong>🟠 Insulina Prandial (Acción Ultrarrápida) - 50% del total:</strong> Total de ${dosisPrandialTotal} UI divididas con los alimentos.<br>
+                    <em>Esquema de aplicación sugerido (Múltiples Dosis):</em>
+                    <ul>
+                        <li>Desayuno: Inyectar <strong>${dosisPorComida} UI</strong> 15 minutos antes de comer.</li>
+                        <li>Comida: Inyectar <strong>${dosisPorComida} UI</strong> 15 minutos antes de comer.</li>
+                        <li>Cena: Inyectar <strong>${dosisPorComida} UI</strong> 15 minutos antes de comer.</li>
+                    </ul>
+                    <em>Marcas comerciales sugeridas:</em> Humalog® (Lispro), NovoRapid® o Fiasp® (Aspart), Apidra® (Glulisina).
+                </div>
+            </div>`;
+
+            if(coadyuvanteT2) outputHtml += `<ul><li><strong>Metformina (Coadyuvante):</strong> 1000 a 2000 mg/día divididos con las comidas. (Marcas ej: Glucophage®, Dabex®).</li></ul>`;
+        } else if (requiereMetformina) {
+            outputHtml += `<div class="med-box">
+                <div class="med-item">
+                    <strong>💊 Tratamiento Oral Sugerido:</strong> Metformina (ej. Glucophage®, Dabex® o genérico).<br>
+                    <em>Dosis:</em> Iniciar 500 mg o 850 mg al día con la cena para mejorar tolerancia. Titular progresivamente según control glucémico hasta un máximo de 2000 - 2500 mg/día.
+                </div>
+            </div>`;
+        }
+
+        // --- SECCIÓN 2: NUTRICIÓN Y DIETA EXPERTA ---
+        let kcal_kg = categoriaIMC === "Obesidad" ? 20 : (categoriaIMC === "Sobrepeso" ? 25 : 30);
+        let caloriasDiarias = Math.round(peso * kcal_kg);
+        if (caloriasDiarias < 1800) caloriasDiarias = 1800; 
+
+        outputHtml += `<h3>🥦 Plan Nutricional Personalizado (~${caloriasDiarias} Kcal)</h3>
+        <p>Distribución de hidratos de carbono (HC) complejos del 45-55% para evitar hiperglucemia posprandial. <strong>Basado en el Método "MiPlato".</strong></p>
+        
+        <div class="diet-box">
+            <div class="diet-meal">
+                <strong>🌅 Desayuno (Aprox. 30g HC)</strong>
+                <em>La resistencia a la insulina es mayor por la mañana, limitamos HC simples.</em><br>
+                • 1 Vaso de leche desnatada (200ml) o bebida de almendras sin azúcar.<br>
+                • 2 Rebanadas de pan integral tostado.<br>
+                • 1 a 2 Huevos revueltos con vegetales o 1/3 de aguacate.
+            </div>
+            
+            <div class="diet-meal">
+                <strong>🍎 Media Mañana (Aprox. 15g HC)</strong>
+                • 1 Yogur griego natural sin azúcar.<br>
+                • 1 Puñado pequeño de nueces o almendras.
+            </div>
+
+            <div class="diet-meal">
+                <strong>🍲 Comida (Aprox. 45-60g HC)</strong>
+                <em>Aplicar Método del Plato:</em><br>
+                • <strong>1/2 plato:</strong> Verduras libres (ensalada verde, brócoli).<br>
+                • <strong>1/4 plato:</strong> Proteína magra (120g-150g de pollo o pescado).<br>
+                • <strong>1/4 plato:</strong> Carbohidratos (1/2 taza de arroz integral o lentejas).<br>
+                • <strong>Postre:</strong> 1 pieza de fruta pequeña.
+            </div>
+
+            <div class="diet-meal">
+                <strong>🥕 Merienda (Aprox. 15g HC)</strong>
+                • 1 Rebanada de pan integral con pavo y queso panela, Ó bastones de apio y zanahoria con hummus.
+            </div>
+
+            <div class="diet-meal">
+                <strong>🥗 Cena (Aprox. 45g HC)</strong>
+                • Sopa de verduras.<br>
+                • 120g de Pescado blanco o tortilla francesa.<br>
+                • 1 Rebanada de pan integral o 1/3 taza de pasta integral.<br>
+                • <strong>Postre:</strong> 1 yogur natural o 1 porción de fresas.
+            </div>
+
+            <div class="diet-meal">
+                <strong>🌙 Colación Nocturna (¡Importante!)</strong>
+                <em>Previene la cetosis de ayuno y la hipoglucemia nocturna.</em><br>
+                • 1 Vaso de leche desnatada o 3 galletas integrales tipo María.
+            </div>
+        </div>
+        <p><em>*Recomendaciones: Beber al menos 2 litros de agua. Endulzar con Stevia o Sucralosa moderadamente. Caminar 30 min diarios.</em></p>`;
+
+        document.getElementById('contenido-resultado').innerHTML = outputHtml;
+        document.getElementById('resultado').style.display = 'block';
+    }
+
+    function imprimirPlan() {
+        window.print();
+    }
+
+    function enviarWhatsApp() {
+        const textoLimpio = document.getElementById('contenido-resultado').innerText;
+        const mensaje = "Hola. Te comparto tu plan de tratamiento y dieta personalizada de *GestoMed*:\n\n" + textoLimpio;
+        window.open('https://wa.me/?text=' + encodeURIComponent(mensaje), '_blank');
+    }
+
+    function exportarWord() {
+        const contenidoHTML = document.getElementById('contenido-resultado').innerHTML;
+        const documentoWord = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head>
+                <meta charset='utf-8'>
+                <title>Plan GestoMed</title>
+                <style>
+                    body { font-family: Arial, sans-serif; color: #333; }
+                    h3 { color: #880e4f; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+                    .diet-meal, .med-item { margin-bottom: 10px; }
+                    strong { color: #33691e; }
+                    .med-item strong { color: #0d47a1; }
+                </style>
+            </head>
+            <body>
+                <h1 style="color: #d81b60; text-align: center;">Receta y Plan Clínico Nutricional - GestoMed</h1>
+                ${contenidoHTML}
+            </body>
+            </html>
+        `;
+
+        const blob = new Blob(['\ufeff', documentoWord], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Plan_Clinico_GestoMed.doc';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // --- REGISTRO DEL SERVICE WORKER (Para que sea instalable) ---
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(registration => {
+            console.log('App lista para instalarse y usarse sin conexión.', registration.scope);
+          })
+          .catch(error => {
+            console.log('Error al registrar la app:', error);
+          });
+      });
+    }
+</script>
+
+</body>
+</html>

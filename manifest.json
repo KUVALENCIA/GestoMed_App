@@ -1,0 +1,17 @@
+{
+  "name": "GestoMed - Control Diabetes",
+  "short_name": "GestoMed",
+  "description": "Herramienta clínica y nutricional para Diabetes Gestacional.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f9fc",
+  "theme_color": "#d81b60",
+  "icons": [
+    {
+      "src": "./icono.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
